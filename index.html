@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Atelier Celeste — Boutique Fashion Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet"/>
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet"/>
+  <style>
+    :root {
+      --sky-50: #f0f9ff;
+      --sky-100: #e0f2fe;
+      --sky-200: #bae6fd;
+      --sky-300: #7dd3fc;
+      --sky-400: #38bdf8;
+      --sky-500: #0ea5e9;
+      --sky-600: #0284c7;
+      --blush: #fce7f3;
+      --lavender: #ede9fe;
+      --mint: #d1fae5;
+      --gold: #d4a017;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #f8fbff;
+      color: #1a2340;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom Cursor */
+    .cursor-dot {
+      width: 8px; height: 8px;
+      background: var(--sky-400);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none; z-index: 9999;
+      transition: transform 0.1s ease;
+    }
+    .cursor-ring {
+      width: 36px; height: 36px;
+      border: 2px solid rgba(14, 165, 233, 0.5);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none; z-index: 9998;
+      transition: transform 0.15s ease, width 0.3s ease, height 0.3s ease, background 0.3s ease;
+    }
+    .cursor-ring.hovered {
+      width: 52px; height: 52px;
+      background: rgba(14, 165, 233, 0.08);
+    }
+
+    /* Navbar */
+    .navbar {
+      background: rgba(255,255,255,0.72);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(186,230,253,0.4);
+      position: fixed; top: 0; width: 100%;
+      z-index: 1000;
+      transition: all 0.4s ease;
+    }
+    .navbar.scrolled {
+      background: rgba(255,255,255,0.92);
+      box-shadow: 0 4px 30px rgba(14,165,233,0.1);
+    }
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.6rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, #0ea5e9, #0284c7, #7dd3fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.05em;
+    }
+    .nav-link {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: #334155;
+      text-decoration: none;
+      position: relative;
+      padding-bottom: 2px;
+      transition: color 0.3s ease;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -2px; left: 0;
+      width: 0; height: 1.5px;
+      background: linear-gradient(90deg, var(--sky-400), var(--sky-600));
+      transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .nav-link:hover { color: var(--sky-600); }
+    .nav-link:hover::after { width: 100%; }
+    .nav-link.active { color: var(--sky-600); }
+    .nav-link.active::after { width: 100%; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: white;
+      padding: 0.65rem 1.8rem;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      border: none;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 20px rgba(14,165,233,0.35);
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 0; height: 0;
+      background: rgba(255,255,255,0.25);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width 0.6s ease, height 0.6s ease;
+    }
+    .btn-primary:hover::before { width: 300px; height: 300px; }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(14,165,233,0.5);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--sky-600);
+      padding: 0.65rem 1.8rem;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      border: 1.5px solid rgba(14,165,233,0.5);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-block;
+      backdrop-filter: blur(10px);
+    }
+    .btn-outline:hover {
+      background: rgba(14,165,233,0.08);
+      border-color: var(--sky-500);
+      transform: translateY(-2px);
+    }
+
+    /* Hero */
+    .hero {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 30%, #f8fbff 60%, #fce7f3 100%);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+    }
+    .hero-mesh {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(56,189,248,0.15) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 20%, rgba(186,230,253,0.2) 0%, transparent 50%),
+        radial-gradient(ellipse at 60% 80%, rgba(252,231,243,0.3) 0%, transparent 50%);
+      animation: meshMove 12s ease-in-out infinite alternate;
+    }
+    @keyframes meshMove {
+      0% { opacity: 0.7; transform: scale(1); }
+      100% { opacity: 1; transform: scale(1.05); }
+    }
+
+    /* Floating Elements */
+    .float-el {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(1px);
+      animation: floatEl var(--dur, 8s) ease-in-out infinite;
+      opacity: 0.5;
+    }
+    @keyframes floatEl {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      33% { transform: translateY(-20px) rotate(5deg); }
+      66% { transform: translateY(10px) rotate(-3deg); }
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255,255,255,0.7);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(186,230,253,0.6);
+      padding: 0.4rem 1rem;
+      border-radius: 50px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--sky-600);
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3rem, 7vw, 6rem);
+      line-height: 1.08;
+      font-weight: 600;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+    }
+    .hero-title .accent {
+      font-style: italic;
+      background: linear-gradient(135deg, #0ea5e9, #38bdf8, #7dd3fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: 1.05rem;
+      color: #475569;
+      line-height: 1.75;
+      max-width: 480px;
+      margin: 1.5rem 0 2.5rem;
+    }
+
+    .hero-stats {
+      display: flex; gap: 2rem; margin-top: 3rem;
+    }
+    .stat-item { text-align: center; }
+    .stat-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      font-weight: 600;
+      color: var(--sky-600);
+    }
+    .stat-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #94a3b8;
+      margin-top: 0.2rem;
+    }
+
+    /* Glass Card */
+    .glass-card {
+      background: rgba(255,255,255,0.65);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(186,230,253,0.5);
+      border-radius: 24px;
+      box-shadow: 0 8px 40px rgba(14,165,233,0.08), inset 0 1px 0 rgba(255,255,255,0.8);
+    }
+
+    /* Services */
+    .service-card {
+      background: rgba(255,255,255,0.7);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(186,230,253,0.4);
+      border-radius: 24px;
+      padding: 2.5rem;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .service-card::before {
+      content: '';
+      position: absolute;
+      top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background: radial-gradient(ellipse at center, rgba(56,189,248,0.08), transparent 70%);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .service-card:hover::before { opacity: 1; }
+    .service-card:hover {
+      transform: translateY(-8px) scale(1.01);
+      border-color: rgba(56,189,248,0.5);
+      box-shadow: 0 20px 60px rgba(14,165,233,0.15), inset 0 1px 0 rgba(255,255,255,0.9);
+    }
+    .service-icon {
+      width: 60px; height: 60px;
+      background: linear-gradient(135deg, var(--sky-100), var(--sky-200));
+      border-radius: 18px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem;
+      margin-bottom: 1.5rem;
+      transition: transform 0.3s ease;
+    }
+    .service-card:hover .service-icon { transform: scale(1.1) rotate(5deg); }
+
+    /* Gallery */
+    .gallery-item {
+      position: relative;
+      overflow: hidden;
+      border-radius: 20px;
+      cursor: pointer;
+    }
+    .gallery-item img,
+    .gallery-item .gallery-placeholder {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .gallery-item:hover img,
+    .gallery-item:hover .gallery-placeholder { transform: scale(1.08); }
+    .gallery-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(2,132,199,0.85), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      display: flex; align-items: flex-end;
+      padding: 1.5rem;
+    }
+    .gallery-item:hover .gallery-overlay { opacity: 1; }
+
+    /* Gallery Placeholders (beautiful colored boxes since no images) */
+    .gallery-placeholder {
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3rem;
+      font-family: 'Cormorant Garamond', serif;
+      color: white;
+      letter-spacing: 0.1em;
+    }
+
+    /* Testimonials */
+    .testimonial-track {
+      display: flex;
+      gap: 2rem;
+      animation: scrollTrack 35s linear infinite;
+      width: max-content;
+    }
+    @keyframes scrollTrack {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .testimonial-track:hover { animation-play-state: paused; }
+    .testimonial-card {
+      background: rgba(255,255,255,0.75);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(186,230,253,0.4);
+      border-radius: 24px;
+      padding: 2rem;
+      width: 340px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 30px rgba(14,165,233,0.07);
+    }
+
+    /* Timeline */
+    .timeline-item { position: relative; padding-left: 3rem; }
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: 11px; top: 40px;
+      width: 2px; height: calc(100% + 2rem);
+      background: linear-gradient(to bottom, var(--sky-300), transparent);
+    }
+    .timeline-item:last-child::before { display: none; }
+    .timeline-dot {
+      position: absolute;
+      left: 0; top: 6px;
+      width: 24px; height: 24px;
+      background: linear-gradient(135deg, var(--sky-300), var(--sky-500));
+      border-radius: 50%;
+      border: 3px solid white;
+      box-shadow: 0 0 0 4px rgba(14,165,233,0.2);
+    }
+
+    /* Wave Divider */
+    .wave-divider svg { display: block; }
+
+    /* Section Title */
+    .section-tag {
+      font-size: 0.75rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--sky-500);
+      font-weight: 500;
+      margin-bottom: 0.75rem;
+    }
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 600;
+      color: #0f172a;
+      line-height: 1.15;
+    }
+    .section-title .italic { font-style: italic; color: var(--sky-600); }
+
+    /* Animated gradient BG for sections */
+    .gradient-bg {
+      background: linear-gradient(135deg, #f0f9ff, #e0f2fe, #f8fbff);
+      background-size: 300% 300%;
+      animation: gradShift 15s ease infinite;
+    }
+    @keyframes gradShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Contact Form */
+    .form-group { margin-bottom: 1.5rem; }
+    .form-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      color: #64748b;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+    .form-input {
+      width: 100%;
+      background: rgba(255,255,255,0.6);
+      border: 1.5px solid rgba(186,230,253,0.6);
+      border-radius: 14px;
+      padding: 0.85rem 1.2rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      color: #1a2340;
+      outline: none;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+    }
+    .form-input:focus {
+      border-color: var(--sky-400);
+      box-shadow: 0 0 0 4px rgba(56,189,248,0.12);
+      background: rgba(255,255,255,0.85);
+    }
+    .form-input::placeholder { color: #94a3b8; }
+
+    /* Footer */
+    .footer {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #94a3b8;
+    }
+
+    /* Scroll reveal classes */
+    .reveal { opacity: 0; transform: translateY(40px); transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* Mobile Nav */
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      top: 70px; left: 0; right: 0;
+      background: rgba(255,255,255,0.97);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      padding: 1.5rem 1.5rem 2rem;
+      z-index: 999;
+      flex-direction: column;
+      gap: 1rem;
+      border-bottom: 1px solid rgba(186,230,253,0.5);
+      box-shadow: 0 8px 30px rgba(14,165,233,0.1);
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu .nav-link { font-size: 1rem; padding: 0.4rem 0; }
+
+    /* Hamburger */
+    .hamburger { display: none; cursor: pointer; background: none; border: none; flex-direction: column; gap: 5px; padding: 6px; }
+    .hamburger span { width: 24px; height: 2px; background: #334155; border-radius: 2px; display: block; transition: all 0.3s ease; transform-origin: center; }
+    .hamburger.active span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.active span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+    .hamburger.active span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); width: 24px; }
+
+    @media (max-width: 768px) {
+      .hero-stats { gap: 1.5rem; }
+      .nav-links { display: none !important; }
+      .hamburger { display: flex !important; }
+      #authNav { display: none !important; }
+    }
+
+    @media (min-width: 769px) {
+      .mobile-menu { display: none !important; }
+    }
+
+    /* Loading Bar */
+    .page-loader {
+      position: fixed; inset: 0;
+      background: linear-gradient(135deg, #e0f2fe, #f0f9ff);
+      z-index: 10000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+    .page-loader.hidden { opacity: 0; visibility: hidden; }
+    .loader-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.5rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 1.5rem;
+    }
+    .loader-bar-wrap {
+      width: 200px;
+      height: 3px;
+      background: rgba(14,165,233,0.15);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .loader-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #0284c7);
+      border-radius: 10px;
+      animation: loadBar 1.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    @keyframes loadBar {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+
+    /* Tilt effect */
+    .tilt-card { transform-style: preserve-3d; transition: transform 0.3s ease; }
+
+    /* Pulse dot */
+    .pulse-dot {
+      width: 10px; height: 10px;
+      background: #4ade80;
+      border-radius: 50%;
+      display: inline-block;
+      position: relative;
+    }
+    .pulse-dot::after {
+      content: '';
+      position: absolute; inset: -4px;
+      border-radius: 50%;
+      background: rgba(74,222,128,0.3);
+      animation: pulseDot 1.5s ease-in-out infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.8); opacity: 0; }
+    }
+
+
+
+  </style>
+
+</head>
+<body>
+
+<!-- Page Loader -->
+<div class="page-loader" id="pageLoader">
+  <div class="loader-logo">Atelier Céleste</div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+  <p style="margin-top:1rem; font-size:0.8rem; color:#64748b; letter-spacing:0.1em; text-transform:uppercase;">Crafting Elegance...</p>
+</div>
+
+<!-- Custom Cursor -->
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar px-6 py-4" id="navbar">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <a href="index.html" class="nav-logo">✦ Atelier Céleste</a>
+
+    <!-- Desktop Nav -->
+     <!-- Mobile Menu -->
+      <!-- <div id="mobileMenu" class="hidden flex-col gap-4 px-6 py-4 bg-white shadow-md">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="#services" class="nav-link">Services</a>
+        <a href="#gallery" class="nav-link">Gallery</a>
+        <a href="#about" class="nav-link">About</a>
+        <a href="#testimonials" class="nav-link">Testimonials</a>
+        <a href="design-studio.html" class="nav-link">Design Studio</a>
+        <a href="#contact" class="nav-link">Contact</a>
+      </div> -->
+    <div class="nav-links flex items-center gap-7">
+      <a href="index.html" class="nav-link active">Home</a>
+      <a href="#services" class="nav-link">Services</a>
+      <a href="#gallery" class="nav-link">Gallery</a>
+      <a href="#about" class="nav-link">About</a>
+      <a href="#testimonials" class="nav-link">Testimonials</a>
+      <a href="design-studio.html" class="nav-link" style="color: var(--sky-600); font-weight:600;">✦ Design Studio</a>
+      <a href="#contact" class="nav-link">Contact</a>
+    </div>
+
+    <div class="flex items-center gap-3" id="authNav">
+      <a href="login.html" class="btn-outline" style="padding:0.5rem 1.2rem; font-size:0.8rem;">Login</a>
+      <a href="register.html" class="btn-primary" style="padding:0.5rem 1.2rem; font-size:0.8rem;">Join Us</a>
+    </div>
+
+    <!-- Hamburger -->
+    <button class="hamburger" id="hamburger" onclick="toggleMobileMenu()" aria-label="Toggle menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html" class="nav-link" onclick="toggleMobileMenu()">Home</a>
+  <a href="#services" class="nav-link" onclick="toggleMobileMenu()">Services</a>
+  <a href="#gallery" class="nav-link" onclick="toggleMobileMenu()">Gallery</a>
+  <a href="#about" class="nav-link" onclick="toggleMobileMenu()">About</a>
+  <a href="#testimonials" class="nav-link" onclick="toggleMobileMenu()">Testimonials</a>
+  <a href="design-studio.html" class="nav-link" style="color:var(--sky-600); font-weight:600;">✦ Design Studio</a>
+  <a href="#contact" class="nav-link" onclick="toggleMobileMenu()">Contact</a>
+  <div style="display:flex; gap:0.75rem; margin-top:0.75rem; padding-top:0.75rem; border-top:1px solid rgba(186,230,253,0.4);">
+    <a href="login.html" class="btn-outline" style="font-size:0.8rem;">Login</a>
+    <a href="register.html" class="btn-primary" style="font-size:0.8rem;">Join Us</a>
+  </div>
+</div>
+
+<!-- ===== HERO ===== -->
+<section class="hero" id="home">
+  <div class="hero-mesh"></div>
+
+  <!-- Floating decorative elements -->
+  <div class="float-el" style="--dur:9s; width:120px;height:120px;background:linear-gradient(135deg,rgba(186,230,253,0.6),rgba(224,242,254,0.3));top:15%;left:5%;border-radius:30% 70% 70% 30%/30% 30% 70% 70%;"></div>
+  <div class="float-el" style="--dur:12s;animation-delay:-4s; width:80px;height:80px;background:rgba(252,231,243,0.7);top:60%;left:2%;border-radius:50%;"></div>
+  <div class="float-el" style="--dur:10s;animation-delay:-2s; width:60px;height:60px;background:rgba(237,233,254,0.7);top:25%;right:8%;border-radius:50%;"></div>
+  <div class="float-el" style="--dur:14s;animation-delay:-6s; width:100px;height:100px;background:linear-gradient(135deg,rgba(56,189,248,0.15),rgba(186,230,253,0.3));top:70%;right:12%;border-radius:60% 40% 40% 60%;"></div>
+  <div class="float-el" style="--dur:7s;animation-delay:-1s; width:40px;height:40px;background:rgba(212,160,23,0.2);top:40%;right:20%;border-radius:50%;"></div>
+
+  <!-- Thread/stitch decoration -->
+  <div style="position:absolute;top:0;right:0;width:500px;height:100vh;opacity:0.06;background:repeating-linear-gradient(45deg,#0ea5e9 0,#0ea5e9 1px,transparent 0,transparent 50%);background-size:20px 20px;"></div>
+
+  <div class="max-w-7xl mx-auto px-6 w-full relative z-10 pt-24">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+
+      <div>
+        <div class="hero-tag" data-aos="fade-down" data-aos-delay="200">
+          <span class="pulse-dot"></span>
+          Exclusively Handcrafted Couture
+        </div>
+
+        <h1 class="hero-title" data-aos="fade-up" data-aos-delay="300">
+          Where <span class="accent">Dreams</span><br/>
+          Are Stitched Into<br/>
+          <span class="accent">Elegance</span>
+        </h1>
+
+        <p class="hero-subtitle" data-aos="fade-up" data-aos-delay="450">
+          A boutique fashion studio where every stitch tells your story. We craft bespoke couture — from bridal masterpieces to contemporary ready-to-wear — each piece uniquely yours.
+        </p>
+
+        <div class="flex flex-wrap gap-4" data-aos="fade-up" data-aos-delay="550">
+          <a href="design-studio.html" class="btn-primary" style="font-size:0.9rem; padding:0.8rem 2rem;">
+            Start Your Design ✦
+          </a>
+          <a href="#gallery" class="btn-outline" style="font-size:0.9rem; padding:0.8rem 2rem;">
+            View Gallery
+          </a>
+        </div>
+
+        <div class="hero-stats" data-aos="fade-up" data-aos-delay="650">
+          <div class="stat-item">
+            <div class="stat-num">500+</div>
+            <div class="stat-label">Designs Created</div>
+          </div>
+          <div style="width:1px;background:rgba(186,230,253,0.5);"></div>
+          <div class="stat-item">
+            <div class="stat-num">12+</div>
+            <div class="stat-label">Years Experience</div>
+          </div>
+          <div style="width:1px;background:rgba(186,230,253,0.5);"></div>
+          <div class="stat-item">
+            <div class="stat-num">98%</div>
+            <div class="stat-label">Happy Clients</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Visual -->
+      <div class="relative" data-aos="fade-left" data-aos-delay="400">
+        <!-- Main card -->
+        <div class="glass-card p-8 relative" style="max-width:440px;margin:auto;">
+          <div style="background:linear-gradient(135deg,#bae6fd,#e0f2fe,#fce7f3);border-radius:16px;height:320px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;">
+            <div style="font-size:6rem;opacity:0.3;position:absolute;top:-20px;right:-20px;">🧵</div>
+            <div style="font-size:6rem;opacity:0.15;position:absolute;bottom:-10px;left:-10px;">👗</div>
+            <div style="text-align:center;position:relative;z-index:1;">
+              <div style="font-family:'Cormorant Garamond',serif;font-size:3.5rem;font-weight:600;color:#0284c7;line-height:1;">✦</div>
+              <div style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:#1e40af;margin-top:0.5rem;font-style:italic;">Atelier Céleste</div>
+              <div style="font-size:0.75rem;color:#64748b;letter-spacing:0.15em;text-transform:uppercase;margin-top:0.5rem;">Haute Couture Studio</div>
+            </div>
+          </div>
+
+          <!-- Floating badge -->
+          <div class="glass-card" style="position:absolute;bottom:-20px;left:-20px;padding:1rem 1.4rem;border-radius:16px;display:flex;align-items:center;gap:0.75rem;">
+            <div style="font-size:1.5rem;">🏆</div>
+            <div>
+              <div style="font-size:0.7rem;color:#64748b;letter-spacing:0.05em;text-transform:uppercase;">Award Winning</div>
+              <div style="font-size:0.85rem;font-weight:600;color:#0f172a;">Fashion Studio 2024</div>
+            </div>
+          </div>
+
+          <!-- Top badge -->
+          <div class="glass-card" style="position:absolute;top:-15px;right:-15px;padding:0.75rem 1.1rem;border-radius:14px;">
+            <div style="font-size:0.7rem;color:#64748b;text-transform:uppercase;letter-spacing:0.05em;">New Collection</div>
+            <div style="font-size:0.85rem;font-weight:600;color:#0284c7;">Spring 2025 ✨</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scroll indicator -->
+  <div style="position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:0.5rem;opacity:0.5;">
+    <div style="font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;color:#64748b;">Scroll</div>
+    <div style="width:1.5px;height:40px;background:linear-gradient(to bottom,var(--sky-400),transparent);animation:scrollDot 2s ease-in-out infinite;"></div>
+  </div>
+</section>
+
+<!-- Wave Divider -->
+<div class="wave-divider" style="margin-top:-2px;">
+  <svg viewBox="0 0 1440 80" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="width:100%;height:80px;">
+    <path d="M0,40 C240,80 480,0 720,40 C960,80 1200,0 1440,40 L1440,80 L0,80 Z" fill="white"/>
+  </svg>
+</div>
+
+<!-- ===== SERVICES ===== -->
+<section id="services" class="py-24 bg-white">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-center mb-16" data-aos="fade-up">
+      <p class="section-tag">What We Offer</p>
+      <h2 class="section-title">Our <span class="italic">Signature</span> Services</h2>
+      <p style="color:#64748b;margin-top:1rem;max-width:520px;margin-left:auto;margin-right:auto;line-height:1.75;">From bridal couture to everyday elegance, every creation is a testament to artisanship and style.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <!-- Service Cards -->
+      <div class="service-card" data-aos="fade-up" data-aos-delay="100">
+        <div class="service-icon">👰</div>
+        <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:600;margin-bottom:0.75rem;">Bridal Couture</h3>
+        <p style="color:#64748b;line-height:1.75;font-size:0.92rem;">Custom bridal gowns crafted with the finest fabrics. Every detail — from the silhouette to the last bead — is tailored to your dream.</p>
+        <div style="margin-top:1.5rem;display:flex;align-items:center;gap:0.5rem;color:var(--sky-500);font-size:0.85rem;font-weight:500;">Learn More <span>→</span></div>
+      </div>
+
+      <div class="service-card" data-aos="fade-up" data-aos-delay="200">
+        <div class="service-icon">✨</div>
+        <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:600;margin-bottom:0.75rem;">Designer Alterations</h3>
+        <p style="color:#64748b;line-height:1.75;font-size:0.92rem;">Expert alterations that maintain the integrity of your beloved garments. We reshape, resize, and revive with precision.</p>
+        <div style="margin-top:1.5rem;display:flex;align-items:center;gap:0.5rem;color:var(--sky-500);font-size:0.85rem;font-weight:500;">Learn More <span>→</span></div>
+      </div>
+
+      <div class="service-card" data-aos="fade-up" data-aos-delay="300">
+        <div class="service-icon">🎭</div>
+        <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:600;margin-bottom:0.75rem;">Occasion Wear</h3>
+        <p style="color:#64748b;line-height:1.75;font-size:0.92rem;">Party gowns, cocktail dresses, festive lehengas — dressed for every milestone in your life with our signature touch.</p>
+        <div style="margin-top:1.5rem;display:flex;align-items:center;gap:0.5rem;color:var(--sky-500);font-size:0.85rem;font-weight:500;">Learn More <span>→</span></div>
+      </div>
+
+      <div class="service-card" data-aos="fade-up" data-aos-delay="150">
+        <div class="service-icon">👗</div>
+        <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:600;margin-bottom:0.75rem;">Bespoke Styling</h3>
+        <p style="color:#64748b;line-height:1.75;font-size:0.92rem;">Personal styling consultations to build your ideal wardrobe — curated, crafted, and perfectly aligned with your personality.</p>
+        <div style="margin-top:1.5rem;display:flex;align-items:center;gap:0.5rem;color:var(--sky-500);font-size:0.85rem;font-weight:500;">Learn More <span>→</span></div>
+      </div>
+
+      <div class="service-card" data-aos="fade-up" data-aos-delay="250">
+        <div class="service-icon">🪡</div>
+        <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:600;margin-bottom:0.75rem;">Embroidery & Embellishment</h3>
+        <p style="color:#64748b;line-height:1.75;font-size:0.92rem;">Hand embroidery, zardozi, sequin work, and thread art — intricate detailing that transforms fabric into heirloom art.</p>
+        <div style="margin-top:1.5rem;display:flex;align-items:center;gap:0.5rem;color:var(--sky-500);font-size:0.85rem;font-weight:500;">Learn More <span>→</span></div>
+      </div>
+
+      <!-- Design Studio CTA Card -->
+      <div class="service-card" data-aos="fade-up" data-aos-delay="350" style="background:linear-gradient(135deg,rgba(14,165,233,0.08),rgba(186,230,253,0.15));border-color:rgba(14,165,233,0.3);">
+        <div class="service-icon" style="background:linear-gradient(135deg,#0ea5e9,#38bdf8);">✦</div>
+        <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:600;margin-bottom:0.75rem;">AI Design Studio</h3>
+        <p style="color:#64748b;line-height:1.75;font-size:0.92rem;">Upload your idea or describe your dream dress — our AI-powered studio enhances and refines your vision into a professional design plan.</p>
+        <a href="design-studio.html" class="btn-primary" style="margin-top:1.5rem;display:inline-block;font-size:0.82rem;padding:0.6rem 1.4rem;">Try Design Studio</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Wave Divider 2 -->
+<div style="margin-top:-2px;background:white;">
+  <svg viewBox="0 0 1440 80" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="width:100%;height:80px;display:block;">
+    <path d="M0,40 C360,0 720,80 1080,40 C1260,20 1380,60 1440,40 L1440,80 L0,80 Z" fill="#f0f9ff"/>
+  </svg>
+</div>
+
+<!-- ===== GALLERY ===== -->
+<section id="gallery" class="py-24" style="background:#f0f9ff;">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-center mb-16" data-aos="fade-up">
+      <p class="section-tag">Our Portfolio</p>
+      <h2 class="section-title">Design <span class="italic">Gallery</span></h2>
+      <p style="color:#64748b;margin-top:1rem;max-width:520px;margin-left:auto;margin-right:auto;line-height:1.75;">A curated showcase of our finest creations — each piece a story of craftsmanship and beauty.</p>
+    </div>
+
+    <!-- Masonry Grid -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:auto;gap:1.2rem;" data-aos="fade-up" data-aos-delay="100">
+      <!-- Row 1 -->
+      <div class="gallery-item tilt-card" style="height:280px;" data-aos="zoom-in" data-aos-delay="100">
+        <div class="gallery-placeholder" style="background:linear-gradient(135deg,#bae6fd,#7dd3fc,#38bdf8);height:100%;">
+          <div style="text-align:center;"><div style="font-size:2.5rem;">👗</div><div style="font-family:'Cormorant Garamond',serif;font-size:1rem;margin-top:0.5rem;">Bridal Couture</div></div>
+        </div>
+        <div class="gallery-overlay">
+          <div><div style="color:white;font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:600;">Ivory Dream</div><div style="color:rgba(255,255,255,0.7);font-size:0.78rem;margin-top:0.25rem;">Bridal Collection 2024</div></div>
+        </div>
+      </div>
+
+      <div class="gallery-item tilt-card" style="height:280px;grid-row:span 2;" data-aos="zoom-in" data-aos-delay="150">
+        <div class="gallery-placeholder" style="background:linear-gradient(160deg,#fce7f3,#f9a8d4,#ec4899);height:100%;">
+          <div style="text-align:center;"><div style="font-size:2.5rem;">🌸</div><div style="font-family:'Cormorant Garamond',serif;font-size:1rem;margin-top:0.5rem;color:white;">Evening Gown</div></div>
+        </div>
+        <div class="gallery-overlay">
+          <div><div style="color:white;font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:600;">Rose Petal Gown</div><div style="color:rgba(255,255,255,0.7);font-size:0.78rem;margin-top:0.25rem;">Evening Collection</div></div>
+        </div>
+      </div>
+
+      <div class="gallery-item tilt-card" style="height:280px;" data-aos="zoom-in" data-aos-delay="200">
+        <div class="gallery-placeholder" style="background:linear-gradient(135deg,#ede9fe,#c4b5fd,#8b5cf6);height:100%;">
+          <div style="text-align:center;"><div style="font-size:2.5rem;">✨</div><div style="font-family:'Cormorant Garamond',serif;font-size:1rem;margin-top:0.5rem;color:white;">Lehenga</div></div>
+        </div>
+        <div class="gallery-overlay">
+          <div><div style="color:white;font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:600;">Lavender Lehenga</div><div style="color:rgba(255,255,255,0.7);font-size:0.78rem;margin-top:0.25rem;">Festive Collection</div></div>
+        </div>
+      </div>
+
+      <!-- Row 2 -->
+      <div class="gallery-item tilt-card" style="height:280px;" data-aos="zoom-in" data-aos-delay="250">
+        <div class="gallery-placeholder" style="background:linear-gradient(135deg,#d1fae5,#6ee7b7,#10b981);height:100%;">
+          <div style="text-align:center;"><div style="font-size:2.5rem;">🍃</div><div style="font-family:'Cormorant Garamond',serif;font-size:1rem;margin-top:0.5rem;color:white;">Casual Chic</div></div>
+        </div>
+        <div class="gallery-overlay">
+          <div><div style="color:white;font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:600;">Emerald Chic</div><div style="color:rgba(255,255,255,0.7);font-size:0.78rem;margin-top:0.25rem;">Casual Wear</div></div>
+        </div>
+      </div>
+
+      <div class="gallery-item tilt-card" style="height:280px;" data-aos="zoom-in" data-aos-delay="300">
+        <div class="gallery-placeholder" style="background:linear-gradient(135deg,#fef9c3,#fde68a,#f59e0b);height:100%;">
+          <div style="text-align:center;"><div style="font-size:2.5rem;">🌟</div><div style="font-family:'Cormorant Garamond',serif;font-size:1rem;margin-top:0.5rem;">Party Wear</div></div>
+        </div>
+        <div class="gallery-overlay">
+          <div><div style="color:white;font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:600;">Golden Hour</div><div style="color:rgba(255,255,255,0.7);font-size:0.78rem;margin-top:0.25rem;">Party Collection</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center mt-12" data-aos="fade-up">
+      <a href="#" class="btn-outline">View Full Portfolio →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ABOUT ===== -->
+<section id="about" class="py-24 bg-white">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+
+      <div data-aos="fade-right">
+        <p class="section-tag">Our Story</p>
+        <h2 class="section-title">A Journey of <span class="italic">Artistry</span> & Passion</h2>
+        <p style="color:#64748b;margin-top:1.5rem;line-height:1.85;">Founded by master couturier Priya Céleste, our studio began as a dream in a small atelier and has grown into Chennai's most celebrated boutique fashion house — one stitch at a time.</p>
+
+        <!-- Timeline -->
+        <div style="margin-top:3rem;display:flex;flex-direction:column;gap:2rem;">
+          <div class="timeline-item" data-aos="fade-up" data-aos-delay="100">
+            <div class="timeline-dot"></div>
+            <div style="font-size:0.75rem;color:var(--sky-500);font-weight:600;letter-spacing:0.1em;margin-bottom:0.3rem;">2012</div>
+            <h4 style="font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:600;margin-bottom:0.4rem;">The First Stitch</h4>
+            <p style="font-size:0.88rem;color:#64748b;line-height:1.7;">Started with a small studio in Chennai's fashion district, armed with 15 years of training and a vision for bespoke elegance.</p>
+          </div>
+          <div class="timeline-item" data-aos="fade-up" data-aos-delay="200">
+            <div class="timeline-dot"></div>
+            <div style="font-size:0.75rem;color:var(--sky-500);font-weight:600;letter-spacing:0.1em;margin-bottom:0.3rem;">2016</div>
+            <h4 style="font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:600;margin-bottom:0.4rem;">Award Recognition</h4>
+            <p style="font-size:0.88rem;color:#64748b;line-height:1.7;">Received "Best Boutique Studio — South India" by Fashion Forward Magazine. Our bridal collection toured 3 cities.</p>
+          </div>
+          <div class="timeline-item" data-aos="fade-up" data-aos-delay="300">
+            <div class="timeline-dot"></div>
+            <div style="font-size:0.75rem;color:var(--sky-500);font-weight:600;letter-spacing:0.1em;margin-bottom:0.3rem;">2021</div>
+            <h4 style="font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:600;margin-bottom:0.4rem;">Digital Evolution</h4>
+            <p style="font-size:0.88rem;color:#64748b;line-height:1.7;">Launched virtual consultations and our Design Studio — making luxury fashion design accessible to all.</p>
+          </div>
+          <div class="timeline-item" data-aos="fade-up" data-aos-delay="400">
+            <div class="timeline-dot"></div>
+            <div style="font-size:0.75rem;color:var(--sky-500);font-weight:600;letter-spacing:0.1em;margin-bottom:0.3rem;">2025</div>
+            <h4 style="font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:600;margin-bottom:0.4rem;">500+ Dreams Realized</h4>
+            <p style="font-size:0.88rem;color:#64748b;line-height:1.7;">Today we serve clients across India and the world, with an AI-powered design studio bringing couture to your fingertips.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- About Visual -->
+      <div data-aos="fade-left" data-aos-delay="200">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;">
+          <div class="glass-card" style="padding:1.8rem;grid-column:span 2;text-align:center;">
+            <div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.3rem;color:#334155;line-height:1.7;">"Fashion is the armor to survive the reality of everyday life. We stitch that armor, thread by thread, dream by dream."</div>
+            <div style="margin-top:1rem;font-size:0.8rem;color:var(--sky-500);letter-spacing:0.1em;text-transform:uppercase;">— Priya Céleste, Founder</div>
+          </div>
+          <div class="glass-card" style="padding:1.8rem;text-align:center;">
+            <div style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-weight:600;color:var(--sky-600);">500+</div>
+            <div style="font-size:0.78rem;color:#64748b;text-transform:uppercase;letter-spacing:0.08em;margin-top:0.3rem;">Happy Clients</div>
+          </div>
+          <div class="glass-card" style="padding:1.8rem;text-align:center;">
+            <div style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-weight:600;color:var(--sky-600);">12+</div>
+            <div style="font-size:0.78rem;color:#64748b;text-transform:uppercase;letter-spacing:0.08em;margin-top:0.3rem;">Years of Craft</div>
+          </div>
+          <div class="glass-card" style="padding:1.8rem;text-align:center;background:linear-gradient(135deg,rgba(14,165,233,0.08),rgba(186,230,253,0.1));">
+            <div style="font-size:2rem;">🧵</div>
+            <div style="font-size:0.78rem;color:#64748b;text-transform:uppercase;letter-spacing:0.08em;margin-top:0.5rem;">Master Crafters</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:600;color:var(--sky-600);">8 Artisans</div>
+          </div>
+          <div class="glass-card" style="padding:1.8rem;text-align:center;background:linear-gradient(135deg,rgba(252,231,243,0.5),rgba(237,233,254,0.3));">
+            <div style="font-size:2rem;">🏆</div>
+            <div style="font-size:0.78rem;color:#64748b;text-transform:uppercase;letter-spacing:0.08em;margin-top:0.5rem;">Awards Won</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:600;color:var(--sky-600);">6 Honors</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Wave 3 -->
+<div style="background:white;">
+  <svg viewBox="0 0 1440 80" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="width:100%;height:80px;display:block;">
+    <path d="M0,60 C360,20 720,80 1080,30 C1260,10 1380,50 1440,40 L1440,80 L0,80 Z" fill="#e0f2fe"/>
+  </svg>
+</div>
+
+<!-- ===== TESTIMONIALS ===== -->
+<section id="testimonials" style="background:#e0f2fe;padding:5rem 0;overflow:hidden;">
+  <div class="max-w-7xl mx-auto px-6 mb-12 text-center" data-aos="fade-up">
+    <p class="section-tag">Client Love</p>
+    <h2 class="section-title">Stories That <span class="italic">Inspire</span> Us</h2>
+  </div>
+
+  <!-- Auto-scrolling carousel -->
+  <div style="overflow:hidden;">
+    <div class="testimonial-track">
+      <!-- Cards (duplicated for infinite scroll) -->
+      <div class="testimonial-card">
+        <div style="display:flex;gap:1px;color:#f59e0b;margin-bottom:1rem;font-size:1rem;">★★★★★</div>
+        <p style="color:#334155;line-height:1.8;font-size:0.92rem;font-style:italic;">"Priya created my wedding lehenga and it was absolutely beyond my dreams. Every bead, every stitch was perfect. I felt like royalty."</p>
+        <div style="margin-top:1.5rem;display:flex;align-items:center;gap:0.75rem;">
+          <div style="width:40px;height:40px;background:linear-gradient(135deg,#bae6fd,#38bdf8);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;color:#0284c7;">A</div>
+          <div><div style="font-weight:600;font-size:0.9rem;">Ananya Sharma</div><div style="font-size:0.75rem;color:#94a3b8;">Bridal Client, 2024</div></div>
+        </div>
+      </div>
+
+      <div class="testimonial-card">
+        <div style="color:#f59e0b;margin-bottom:1rem;font-size:1rem;">★★★★★</div>
+        <p style="color:#334155;line-height:1.8;font-size:0.92rem;font-style:italic;">"The Design Studio feature is incredible! I uploaded a rough sketch and got a full professional suggestion with fabric and style guide. Game-changing!"</p>
+        <div style="margin-top:1.5rem;display:flex;align-items:center;gap:0.75rem;">
+          <div style="width:40px;height:40px;background:linear-gradient(135deg,#fce7f3,#f9a8d4);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;color:#be185d;">M</div>
+          <div><div style="font-weight:600;font-size:0.9rem;">Meera Krishnan</div><div style="font-size:0.75rem;color:#94a3b8;">Design Studio User</div></div>
+        </div>
+      </div>
+
+      <div class="testimonial-card">
+        <div style="color:#f59e0b;margin-bottom:1rem;font-size:1rem;">★★★★★</div>
+        <p style="color:#334155;line-height:1.8;font-size:0.92rem;font-style:italic;">"I've been a client for 5 years. No one understands fabric and fit like this studio. My corporate wardrobe has completely transformed."</p>
+        <div style="margin-top:1.5rem;display:flex;align-items:center;gap:0.75rem;">
+          <div style="width:40px;height:40px;background:linear-gradient(135deg,#d1fae5,#6ee7b7);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;color:#065f46;">P</div>
+          <div><div style="font-weight:600;font-size:0.9rem;">Preethi Nair</div><div style="font-size:0.75rem;color:#94a3b8;">Loyal Client, 5 Years</div></div>
+        </div>
+      </div>
+
+      <div class="testimonial-card">
+        <div style="color:#f59e0b;margin-bottom:1rem;font-size:1rem;">★★★★★</div>
+        <p style="color:#334155;line-height:1.8;font-size:0.92rem;font-style:italic;">"My reception gown was a masterpiece. The embroidery work alone took 3 weeks. Worth every moment. Every guest asked who made it!"</p>
+        <div style="margin-top:1.5rem;display:flex;align-items:center;gap:0.75rem;">
+          <div style="width:40px;height:40px;background:linear-gradient(135deg,#ede9fe,#c4b5fd);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;color:#7c3aed;">D</div>
+          <div><div style="font-weight:600;font-size:0.9rem;">Divya Menon</div><div style="font-size:0.75rem;color:#94a3b8;">Bridal Client, 2023</div></div>
+        </div>
+      </div>
+
+      <div class="testimonial-card">
+        <div style="color:#f59e0b;margin-bottom:1rem;font-size:1rem;">★★★★★</div>
+        <p style="color:#334155;line-height:1.8;font-size:0.92rem;font-style:italic;">"Exceptional attention to detail. Got my bridesmaids' dresses designed here and everyone was stunned. The consultation process was smooth and insightful."</p>
+        <div style="margin-top:1.5rem;display:flex;align-items:center;gap:0.75rem;">
+          <div style="width:40px;height:40px;background:linear-gradient(135deg,#fef9c3,#fde68a);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;color:#92400e;">R</div>
+          <div><div style="font-weight:600;font-size:0.9rem;">Riya Patel</div><div style="font-size:0.75rem;color:#94a3b8;">Wedding Party, 2024</div></div>
+        </div>
+      </div>
+
+      <!-- Duplicate for infinite loop -->
+      <div class="testimonial-card">
+        <div style="color:#f59e0b;margin-bottom:1rem;font-size:1rem;">★★★★★</div>
+        <p style="color:#334155;line-height:1.8;font-size:0.92rem;font-style:italic;">"Priya created my wedding lehenga and it was absolutely beyond my dreams. Every bead, every stitch was perfect. I felt like royalty."</p>
+        <div style="margin-top:1.5rem;display:flex;align-items:center;gap:0.75rem;">
+          <div style="width:40px;height:40px;background:linear-gradient(135deg,#bae6fd,#38bdf8);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;color:#0284c7;">A</div>
+          <div><div style="font-weight:600;font-size:0.9rem;">Ananya Sharma</div><div style="font-size:0.75rem;color:#94a3b8;">Bridal Client, 2024</div></div>
+        </div>
+      </div>
+
+      <div class="testimonial-card">
+        <div style="color:#f59e0b;margin-bottom:1rem;font-size:1rem;">★★★★★</div>
+        <p style="color:#334155;line-height:1.8;font-size:0.92rem;font-style:italic;">"The Design Studio feature is incredible! I uploaded a rough sketch and got a full professional suggestion with fabric and style guide. Game-changing!"</p>
+        <div style="margin-top:1.5rem;display:flex;align-items:center;gap:0.75rem;">
+          <div style="width:40px;height:40px;background:linear-gradient(135deg,#fce7f3,#f9a8d4);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;color:#be185d;">M</div>
+          <div><div style="font-weight:600;font-size:0.9rem;">Meera Krishnan</div><div style="font-size:0.75rem;color:#94a3b8;">Design Studio User</div></div>
+        </div>
+      </div>
+
+      <div class="testimonial-card">
+        <div style="color:#f59e0b;margin-bottom:1rem;font-size:1rem;">★★★★★</div>
+        <p style="color:#334155;line-height:1.8;font-size:0.92rem;font-style:italic;">"I've been a client for 5 years. No one understands fabric and fit like this studio. My corporate wardrobe has completely transformed."</p>
+        <div style="margin-top:1.5rem;display:flex;align-items:center;gap:0.75rem;">
+          <div style="width:40px;height:40px;background:linear-gradient(135deg,#d1fae5,#6ee7b7);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;color:#065f46;">P</div>
+          <div><div style="font-weight:600;font-size:0.9rem;">Preethi Nair</div><div style="font-size:0.75rem;color:#94a3b8;">Loyal Client, 5 Years</div></div>
+        </div>
+      </div>
+
+      <div class="testimonial-card">
+        <div style="color:#f59e0b;margin-bottom:1rem;font-size:1rem;">★★★★★</div>
+        <p style="color:#334155;line-height:1.8;font-size:0.92rem;font-style:italic;">"My reception gown was a masterpiece. The embroidery work alone took 3 weeks. Worth every moment. Every guest asked who made it!"</p>
+        <div style="margin-top:1.5rem;display:flex;align-items:center;gap:0.75rem;">
+          <div style="width:40px;height:40px;background:linear-gradient(135deg,#ede9fe,#c4b5fd);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;color:#7c3aed;">D</div>
+          <div><div style="font-weight:600;font-size:0.9rem;">Divya Menon</div><div style="font-size:0.75rem;color:#94a3b8;">Bridal Client, 2023</div></div>
+        </div>
+      </div>
+
+      <div class="testimonial-card">
+        <div style="color:#f59e0b;margin-bottom:1rem;font-size:1rem;">★★★★★</div>
+        <p style="color:#334155;line-height:1.8;font-size:0.92rem;font-style:italic;">"Exceptional attention to detail. Got my bridesmaids' dresses designed here and everyone was stunned. The consultation process was smooth and insightful."</p>
+        <div style="margin-top:1.5rem;display:flex;align-items:center;gap:0.75rem;">
+          <div style="width:40px;height:40px;background:linear-gradient(135deg,#fef9c3,#fde68a);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;color:#92400e;">R</div>
+          <div><div style="font-weight:600;font-size:0.9rem;">Riya Patel</div><div style="font-size:0.75rem;color:#94a3b8;">Wedding Party, 2024</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CONTACT ===== -->
+<section id="contact" class="py-24 bg-white">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
+
+      <div data-aos="fade-right">
+        <p class="section-tag">Get In Touch</p>
+        <h2 class="section-title">Let's Create <span class="italic">Something</span> Beautiful</h2>
+        <p style="color:#64748b;margin-top:1.2rem;line-height:1.85;margin-bottom:2.5rem;">Tell us about your dream design. Our team will reach out within 24 hours to schedule your personal consultation.</p>
+
+        <div style="display:flex;flex-direction:column;gap:1.5rem;">
+          <div style="display:flex;align-items:center;gap:1rem;">
+            <div style="width:48px;height:48px;background:linear-gradient(135deg,var(--sky-100),var(--sky-200));border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;">📍</div>
+            <div><div style="font-weight:500;font-size:0.95rem;">Studio Location</div><div style="color:#64748b;font-size:0.88rem;margin-top:0.2rem;">T. Nagar, Chennai, Tamil Nadu 600017</div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:1rem;">
+            <div style="width:48px;height:48px;background:linear-gradient(135deg,var(--sky-100),var(--sky-200));border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;">📞</div>
+            <div><div style="font-weight:500;font-size:0.95rem;">Phone</div><div style="color:#64748b;font-size:0.88rem;margin-top:0.2rem;">+91 98765 43210</div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:1rem;">
+            <div style="width:48px;height:48px;background:linear-gradient(135deg,var(--sky-100),var(--sky-200));border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;">✉️</div>
+            <div><div style="font-weight:500;font-size:0.95rem;">Email</div><div style="color:#64748b;font-size:0.88rem;margin-top:0.2rem;">hello@atelierce-leste.in</div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:1rem;">
+            <div style="width:48px;height:48px;background:linear-gradient(135deg,var(--sky-100),var(--sky-200));border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;">🕐</div>
+            <div><div style="font-weight:500;font-size:0.95rem;">Working Hours</div><div style="color:#64748b;font-size:0.88rem;margin-top:0.2rem;">Mon–Sat: 10am – 7pm</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact Form -->
+      <div class="glass-card" style="padding:2.5rem;" data-aos="fade-left" data-aos-delay="200">
+        <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:600;margin-bottom:1.5rem;">Book a Consultation</h3>
+        <form id="contactForm" onsubmit="submitContact(event)">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+            <div class="form-group">
+              <label class="form-label">First Name</label>
+              <input class="form-input" type="text" id="cfName" placeholder="Ananya" required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Last Name</label>
+              <input class="form-input" type="text" id="cfLast" placeholder="Sharma" required/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input class="form-input" type="email" id="cfEmail" placeholder="you@example.com" required/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone</label>
+            <input class="form-input" type="tel" id="cfPhone" placeholder="98765 43210" required/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Service Needed</label>
+            <select class="form-input" id="cfService">
+              <option value="">Select a service...</option>
+              <option>Bridal Couture</option>
+              <option>Occasion Wear</option>
+              <option>Alterations</option>
+              <option>Bespoke Styling</option>
+              <option>Design Studio</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Message</label>
+            <textarea class="form-input" id="cfMsg" rows="4" placeholder="Tell us about your vision..." style="resize:none;"></textarea>
+          </div>
+          <div id="cfError" style="color:#ef4444;font-size:0.82rem;margin-bottom:1rem;display:none;"></div>
+          <div id="cfSuccess" style="color:#10b981;font-size:0.88rem;margin-bottom:1rem;display:none;background:rgba(16,185,129,0.08);padding:0.75rem;border-radius:10px;border:1px solid rgba(16,185,129,0.2);">
+            ✓ Message sent! We'll contact you within 24 hours.
+          </div>
+          <button type="submit" class="btn-primary" style="width:100%;padding:0.9rem;font-size:0.92rem;">
+            Send Message ✦
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer pt-16 pb-8 px-6">
+  <div class="max-w-7xl mx-auto">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-10 mb-12">
+      <div style="grid-column:span 2 / span 2;">
+        <div style="font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:600;background:linear-gradient(135deg,#7dd3fc,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:1rem;">✦ Atelier Céleste</div>
+        <p style="color:#64748b;line-height:1.85;font-size:0.9rem;max-width:320px;">Chennai's premier boutique fashion studio, crafting bespoke couture for every occasion with artisanship, elegance, and heart.</p>
+        <div style="display:flex;gap:1rem;margin-top:1.5rem;">
+          <div style="width:36px;height:36px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;cursor:pointer;transition:all 0.3s ease;" onmouseover="this.style.background='rgba(56,189,248,0.15)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'">📘</div>
+          <div style="width:36px;height:36px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;cursor:pointer;transition:all 0.3s ease;" onmouseover="this.style.background='rgba(56,189,248,0.15)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'">📸</div>
+          <div style="width:36px;height:36px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;cursor:pointer;transition:all 0.3s ease;" onmouseover="this.style.background='rgba(56,189,248,0.15)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'">🐦</div>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:0.8rem;letter-spacing:0.12em;text-transform:uppercase;color:#94a3b8;margin-bottom:1rem;font-weight:500;">Services</div>
+        <div style="display:flex;flex-direction:column;gap:0.6rem;">
+          <a href="#" style="color:#64748b;font-size:0.88rem;text-decoration:none;transition:color 0.3s;" onmouseover="this.style.color='#38bdf8'" onmouseout="this.style.color='#64748b'">Bridal Couture</a>
+          <a href="#" style="color:#64748b;font-size:0.88rem;text-decoration:none;transition:color 0.3s;" onmouseover="this.style.color='#38bdf8'" onmouseout="this.style.color='#64748b'">Occasion Wear</a>
+          <a href="#" style="color:#64748b;font-size:0.88rem;text-decoration:none;transition:color 0.3s;" onmouseover="this.style.color='#38bdf8'" onmouseout="this.style.color='#64748b'">Alterations</a>
+          <a href="design-studio.html" style="color:#38bdf8;font-size:0.88rem;text-decoration:none;">Design Studio ✦</a>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:0.8rem;letter-spacing:0.12em;text-transform:uppercase;color:#94a3b8;margin-bottom:1rem;font-weight:500;">Quick Links</div>
+        <div style="display:flex;flex-direction:column;gap:0.6rem;">
+          <a href="index.html" style="color:#64748b;font-size:0.88rem;text-decoration:none;" onmouseover="this.style.color='#38bdf8'" onmouseout="this.style.color='#64748b'">Home</a>
+          <a href="#about" style="color:#64748b;font-size:0.88rem;text-decoration:none;" onmouseover="this.style.color='#38bdf8'" onmouseout="this.style.color='#64748b'">About Us</a>
+          <a href="login.html" style="color:#64748b;font-size:0.88rem;text-decoration:none;" onmouseover="this.style.color='#38bdf8'" onmouseout="this.style.color='#64748b'">Login</a>
+          <a href="register.html" style="color:#64748b;font-size:0.88rem;text-decoration:none;" onmouseover="this.style.color='#38bdf8'" onmouseout="this.style.color='#64748b'">Register</a>
+        </div>
+      </div>
+    </div>
+
+    <div style="border-top:1px solid rgba(255,255,255,0.06);padding-top:2rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
+      <p style="color:#475569;font-size:0.82rem;">© 2025 Atelier Céleste. All rights reserved. Crafted with ♥</p>
+      <p style="color:#475569;font-size:0.82rem;">Privacy Policy · Terms of Service</p>
+    </div>
+  </div>
+</footer>
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script src="script.js"></script>
+<script>
+  // Page Loader
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      document.getElementById('pageLoader').classList.add('hidden');
+    }, 2000);
+  });
+
+  // AOS Init
+  AOS.init({ duration: 800, easing: 'ease-out-cubic', once: true, offset: 60 });
+
+  // Navbar scroll
+  window.addEventListener('scroll', () => {
+    const nav = document.getElementById('navbar');
+    nav.classList.toggle('scrolled', window.scrollY > 50);
+  });
+
+  // Mobile menu
+  function toggleMobileMenu() {
+    const menu = document.getElementById('mobileMenu');
+    const hamburger = document.getElementById('hamburger');
+    menu.classList.toggle('open');
+    hamburger.classList.toggle('active');
+  }
+
+  // Close mobile menu on outside click
+  document.addEventListener('click', (e) => {
+    const menu = document.getElementById('mobileMenu');
+    const hamburger = document.getElementById('hamburger');
+    if (menu.classList.contains('open') && !menu.contains(e.target) && !hamburger.contains(e.target)) {
+      menu.classList.remove('open');
+      hamburger.classList.remove('active');
+    }
+  });
+
+  // Custom Cursor
+  const dot = document.getElementById('cursorDot');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', (e) => {
+    mx = e.clientX; my = e.clientY;
+    dot.style.transform = `translate(${mx - 4}px, ${my - 4}px)`;
+  });
+
+  function animateRing() {
+    rx += (mx - rx - 18) * 0.15;
+    ry += (my - ry - 18) * 0.15;
+    ring.style.transform = `translate(${rx}px, ${ry}px)`;
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  document.querySelectorAll('a, button, .service-card, .gallery-item').forEach(el => {
+    el.addEventListener('mouseenter', () => ring.classList.add('hovered'));
+    el.addEventListener('mouseleave', () => ring.classList.remove('hovered'));
+  });
+
+  // Tilt Effect
+  document.querySelectorAll('.tilt-card').forEach(card => {
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      card.style.transform = `perspective(1000px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg) scale(1.02)`;
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = 'perspective(1000px) rotateY(0) rotateX(0) scale(1)';
+    });
+  });
+
+  // Contact Form
+  function submitContact(e) {
+    e.preventDefault();
+    const email = document.getElementById('cfEmail').value;
+    const phone = document.getElementById('cfPhone').value.replace(/\s/g,'');
+    const err = document.getElementById('cfError');
+    err.style.display = 'none';
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      err.textContent = 'Please enter a valid email address.';
+      err.style.display = 'block'; return;
+    }
+    if (!/^\d{10}$/.test(phone)) {
+      err.textContent = 'Phone number must be exactly 10 digits.';
+      err.style.display = 'block'; return;
+    }
+
+    document.getElementById('cfSuccess').style.display = 'block';
+    document.getElementById('contactForm').reset();
+  }
+
+  // Auth Nav Check
+  const user = JSON.parse(localStorage.getItem('ac_loggedIn') || 'null');
+  if (user) {
+    document.getElementById('authNav').innerHTML = `
+      <span style="font-size:0.85rem;color:#334155;">Hi, ${user.name.split(' ')[0]} 👋</span>
+      <a href="dashboard.html" class="btn-primary" style="padding:0.5rem 1.2rem;font-size:0.8rem;">Dashboard ✦</a>
+      <button onclick="logoutUser()" class="btn-outline" style="padding:0.5rem 1.2rem;font-size:0.8rem;">Logout</button>
+    `;
+  }
+</script>
+</body>
+</html>

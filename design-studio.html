@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Design Studio — Atelier Céleste</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet"/>
+  <style>
+    :root { --sky-400:#38bdf8;--sky-500:#0ea5e9;--sky-600:#0284c7; }
+    * { margin:0;padding:0;box-sizing:border-box; }
+    body { font-family:'DM Sans',sans-serif;background:#f8fbff;color:#1a2340;overflow-x:hidden;cursor:none; }
+
+    /* Cursor */
+    .cursor-dot { width:8px;height:8px;background:var(--sky-400);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9999;transition:transform 0.1s; }
+    .cursor-ring { width:36px;height:36px;border:2px solid rgba(14,165,233,0.5);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9998;transition:transform 0.15s,width 0.3s,height 0.3s,background 0.3s; }
+    .cursor-ring.hovered { width:52px;height:52px;background:rgba(14,165,233,0.08); }
+
+    /* Navbar */
+    .navbar { background:rgba(255,255,255,0.78);backdrop-filter:blur(20px);border-bottom:1px solid rgba(186,230,253,0.4);position:fixed;top:0;width:100%;z-index:1000;transition:all 0.4s; }
+    .nav-logo { font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:600;background:linear-gradient(135deg,#0ea5e9,#0284c7,#7dd3fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent; }
+    .nav-link { font-size:0.84rem;font-weight:500;letter-spacing:0.05em;color:#334155;text-decoration:none;position:relative;padding-bottom:2px;transition:color 0.3s; }
+    .nav-link::after { content:'';position:absolute;bottom:-2px;left:0;width:0;height:1.5px;background:linear-gradient(90deg,var(--sky-400),var(--sky-600));transition:width 0.35s cubic-bezier(0.4,0,0.2,1); }
+    .nav-link:hover,.nav-link.active { color:var(--sky-600); }
+    .nav-link:hover::after,.nav-link.active::after { width:100%; }
+
+    .btn-primary { background:linear-gradient(135deg,#38bdf8,#0284c7);color:white;padding:0.65rem 1.8rem;border-radius:50px;font-size:0.85rem;font-weight:500;letter-spacing:0.05em;border:none;cursor:pointer;position:relative;overflow:hidden;transition:all 0.3s;box-shadow:0 4px 20px rgba(14,165,233,0.35);text-decoration:none;display:inline-block; }
+    .btn-primary::before { content:'';position:absolute;top:50%;left:50%;width:0;height:0;background:rgba(255,255,255,0.25);border-radius:50%;transform:translate(-50%,-50%);transition:width 0.6s,height 0.6s; }
+    .btn-primary:hover::before { width:400px;height:400px; }
+    .btn-primary:hover { transform:translateY(-2px);box-shadow:0 8px 30px rgba(14,165,233,0.5); }
+    .btn-outline { background:transparent;color:var(--sky-600);padding:0.65rem 1.8rem;border-radius:50px;font-size:0.85rem;font-weight:500;letter-spacing:0.05em;border:1.5px solid rgba(14,165,233,0.5);cursor:pointer;transition:all 0.3s;text-decoration:none;display:inline-block;backdrop-filter:blur(10px); }
+    .btn-outline:hover { background:rgba(14,165,233,0.08);transform:translateY(-2px); }
+
+    /* Glass */
+    .glass { background:rgba(255,255,255,0.68);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(186,230,253,0.5);border-radius:24px;box-shadow:0 8px 40px rgba(14,165,233,0.08),inset 0 1px 0 rgba(255,255,255,0.8); }
+
+    /* Hero Banner */
+    .hero-banner {
+      background: linear-gradient(135deg,#e0f2fe,#f0f9ff,#fce7f3);
+      min-height: 40vh; display:flex;align-items:center;justify-content:center;
+      position:relative;overflow:hidden;
+    }
+    .hero-banner::before { content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 50%,rgba(56,189,248,0.12),transparent 60%),radial-gradient(ellipse at 70% 30%,rgba(252,231,243,0.25),transparent 50%); }
+    .float-el { position:absolute;border-radius:50%;filter:blur(1px);animation:fEl var(--dur,8s) ease-in-out infinite;opacity:0.4; }
+    @keyframes fEl { 0%,100%{transform:translateY(0)rotate(0)}50%{transform:translateY(-18px)rotate(8deg)} }
+
+    /* Form Inputs */
+    .form-label { display:block;font-size:0.78rem;font-weight:500;letter-spacing:0.07em;text-transform:uppercase;color:#64748b;margin-bottom:0.5rem; }
+    .form-input { width:100%;background:rgba(248,251,255,0.85);border:1.5px solid rgba(186,230,253,0.7);border-radius:14px;padding:0.82rem 1.2rem;font-family:'DM Sans',sans-serif;font-size:0.94rem;color:#1a2340;outline:none;transition:all 0.3s; }
+    .form-input:focus { border-color:#38bdf8;box-shadow:0 0 0 4px rgba(56,189,248,0.12);background:rgba(255,255,255,0.98); }
+    .form-input::placeholder { color:#94a3b8; }
+    textarea.form-input { resize:none; }
+    select.form-input { cursor:pointer; }
+
+    /* Upload Zone */
+    .upload-zone {
+      border:2px dashed rgba(56,189,248,0.4);border-radius:18px;
+      padding:2.5rem;text-align:center;cursor:pointer;
+      transition:all 0.3s;background:rgba(240,249,255,0.5);
+      position:relative;
+    }
+    .upload-zone:hover,.upload-zone.dragover { border-color:#38bdf8;background:rgba(56,189,248,0.05);transform:scale(1.01); }
+    .upload-zone input { position:absolute;inset:0;opacity:0;cursor:pointer; }
+
+    /* Color Picker */
+    .color-swatches { display:flex;flex-wrap:wrap;gap:0.6rem;margin-top:0.5rem; }
+    .swatch { width:32px;height:32px;border-radius:50%;cursor:pointer;border:2.5px solid transparent;transition:all 0.25s;position:relative; }
+    .swatch.selected { border-color:#1a2340;transform:scale(1.2);box-shadow:0 4px 12px rgba(0,0,0,0.2); }
+    .swatch::after { content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:white;font-size:0.75rem;opacity:0;transition:opacity 0.2s; }
+    .swatch.selected::after { opacity:1; }
+
+    /* Loading Skeleton */
+    .skeleton { background:linear-gradient(90deg,rgba(186,230,253,0.3) 25%,rgba(186,230,253,0.5) 50%,rgba(186,230,253,0.3) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:10px; }
+    @keyframes shimmer { 0%{background-position:200%0}100%{background-position:-200%0} }
+
+    /* Output Section */
+    .output-section { display:none; }
+    .output-section.visible { display:block;animation:outIn 0.6s cubic-bezier(0.4,0,0.2,1) forwards; }
+    @keyframes outIn { from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)} }
+
+    .loading-section { display:none; }
+    .loading-section.visible { display:block; }
+
+    .result-card { background:rgba(255,255,255,0.75);border:1px solid rgba(186,230,253,0.5);border-radius:20px;padding:1.5rem;margin-bottom:1rem;transition:all 0.3s; }
+    .result-card:hover { transform:translateY(-3px);box-shadow:0 10px 30px rgba(14,165,233,0.1); }
+    .result-tag { display:inline-flex;align-items:center;gap:0.4rem;background:linear-gradient(135deg,rgba(14,165,233,0.1),rgba(56,189,248,0.08));border:1px solid rgba(56,189,248,0.25);padding:0.3rem 0.8rem;border-radius:50px;font-size:0.75rem;font-weight:500;color:var(--sky-600);margin-bottom:0.75rem;letter-spacing:0.05em;text-transform:uppercase; }
+
+    /* History Table */
+    .history-row { padding:1rem;border-bottom:1px solid rgba(186,230,253,0.3);transition:all 0.2s;cursor:pointer; }
+    .history-row:hover { background:rgba(240,249,255,0.5); }
+    .history-row:last-child { border-bottom:none; }
+
+    /* Submit Button Animation */
+    .submit-btn {
+      width:100%;padding:1rem;
+      background:linear-gradient(135deg,#38bdf8,#0284c7);
+      color:white;border:none;border-radius:16px;
+      font-size:0.95rem;font-weight:500;letter-spacing:0.05em;
+      cursor:pointer;position:relative;overflow:hidden;
+      transition:all 0.3s;
+      box-shadow:0 6px 25px rgba(14,165,233,0.4);
+    }
+    .submit-btn::before { content:'';position:absolute;top:50%;left:50%;width:0;height:0;background:rgba(255,255,255,0.2);border-radius:50%;transform:translate(-50%,-50%);transition:width 0.6s,height 0.6s; }
+    .submit-btn:hover::before { width:500px;height:500px; }
+    .submit-btn:hover { transform:translateY(-3px);box-shadow:0 12px 40px rgba(14,165,233,0.5); }
+    .submit-btn.loading { opacity:0.8;cursor:not-allowed; }
+
+    /* Spinner */
+    .spin { animation:spin 1s linear infinite; display:inline-block; }
+    @keyframes spin { 0%{transform:rotate(0)}100%{transform:rotate(360deg)} }
+
+    /* Gradient bg */
+    .gradient-bg { background:linear-gradient(135deg,#f0f9ff,#e0f2fe,#f8fbff);background-size:300%300%;animation:gs 15s ease infinite; }
+    @keyframes gs { 0%{background-position:0%50%}50%{background-position:100%50%}100%{background-position:0%50%} }
+
+    /* Section Tag */
+    .sec-tag { font-size:0.74rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--sky-500);font-weight:500;margin-bottom:0.6rem; }
+    .sec-title { font-family:'Cormorant Garamond',serif;font-size:clamp(1.8rem,3.5vw,2.6rem);font-weight:600;color:#0f172a;line-height:1.15; }
+    .sec-title .it { font-style:italic;color:var(--sky-600); }
+
+    /* Tabs */
+    .tab-btn { padding:0.6rem 1.4rem;border-radius:50px;font-size:0.82rem;font-weight:500;cursor:pointer;border:1.5px solid rgba(186,230,253,0.5);background:transparent;color:#64748b;transition:all 0.25s; }
+    .tab-btn.active { background:linear-gradient(135deg,#38bdf8,#0284c7);color:white;border-color:transparent;box-shadow:0 4px 15px rgba(14,165,233,0.3); }
+
+    @media(max-width:1024px) { .split-layout { flex-direction:column !important; } .split-layout > * { width:100% !important; } }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width:6px; }
+    ::-webkit-scrollbar-track { background:transparent; }
+    ::-webkit-scrollbar-thumb { background:rgba(56,189,248,0.3);border-radius:10px; }
+
+    /* Mobile Nav */
+    .nav-links-wrap { display:flex;align-items:center;gap:1.5rem; }
+    .hamburger { display:none; cursor:pointer; background:none; border:none; flex-direction:column; gap:5px; padding:6px; }
+    .hamburger span { width:24px;height:2px;background:#334155;border-radius:2px;display:block;transition:all 0.3s ease;transform-origin:center; }
+    .hamburger.active span:nth-child(1) { transform:translateY(7px) rotate(45deg); }
+    .hamburger.active span:nth-child(2) { opacity:0;transform:scaleX(0); }
+    .hamburger.active span:nth-child(3) { transform:translateY(-7px) rotate(-45deg);width:24px; }
+    .mobile-menu { display:none;position:fixed;top:70px;left:0;right:0;background:rgba(255,255,255,0.97);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);padding:1.5rem 1.5rem 2rem;z-index:999;flex-direction:column;gap:1rem;border-bottom:1px solid rgba(186,230,253,0.5);box-shadow:0 8px 30px rgba(14,165,233,0.1); }
+    .mobile-menu.open { display:flex; }
+    .mobile-menu .nav-link { font-size:1rem;padding:0.4rem 0; }
+    @media (max-width:768px) {
+      .nav-links-wrap { display:none !important; }
+      #authNav { display:none !important; }
+      .hamburger { display:flex !important; }
+    }
+    @media (min-width:769px) { .mobile-menu { display:none !important; } }
+  </style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar px-6 py-4">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <a href="index.html" class="nav-logo">✦ Atelier Céleste</a>
+    <div class="nav-links-wrap">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="index.html#services" class="nav-link">Services</a>
+      <a href="index.html#gallery" class="nav-link">Gallery</a>
+      <a href="design-studio.html" class="nav-link active">✦ Design Studio</a>
+      <a href="index.html#contact" class="nav-link">Contact</a>
+    </div>
+    <div id="authNav" style="display:flex;align-items:center;gap:0.75rem;">
+      <a href="login.html" class="btn-outline" style="padding:0.5rem 1.2rem;font-size:0.8rem;">Login</a>
+      <a href="register.html" class="btn-primary" style="padding:0.5rem 1.2rem;font-size:0.8rem;">Join Us</a>
+    </div>
+    <!-- Hamburger -->
+    <button class="hamburger" id="hamburger" onclick="toggleMobileMenu()" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html" class="nav-link" onclick="toggleMobileMenu()">Home</a>
+  <a href="index.html#services" class="nav-link" onclick="toggleMobileMenu()">Services</a>
+  <a href="index.html#gallery" class="nav-link" onclick="toggleMobileMenu()">Gallery</a>
+  <a href="design-studio.html" class="nav-link active">✦ Design Studio</a>
+  <a href="index.html#contact" class="nav-link" onclick="toggleMobileMenu()">Contact</a>
+  <div style="display:flex;gap:0.75rem;margin-top:0.75rem;padding-top:0.75rem;border-top:1px solid rgba(186,230,253,0.4);">
+    <a href="login.html" class="btn-outline" style="font-size:0.8rem;">Login</a>
+    <a href="register.html" class="btn-primary" style="font-size:0.8rem;">Join Us</a>
+  </div>
+</div>
+
+<!-- ===== HERO BANNER ===== -->
+<div class="hero-banner pt-24 pb-16" style="margin-top:70px;">
+  <div class="float-el" style="--dur:9s;width:100px;height:100px;background:rgba(186,230,253,0.5);top:20%;left:5%;border-radius:30%70%70%30%/30%30%70%70%;"></div>
+  <div class="float-el" style="--dur:11s;animation-delay:-4s;width:70px;height:70px;background:rgba(252,231,243,0.6);top:50%;right:6%;border-radius:50%;"></div>
+  <div class="float-el" style="--dur:8s;animation-delay:-2s;width:50px;height:50px;background:rgba(212,160,23,0.2);bottom:20%;left:20%;border-radius:50%;"></div>
+
+  <div class="text-center relative z-10 px-6" data-aos="fade-up">
+    <div style="display:inline-flex;align-items:center;gap:0.5rem;background:rgba(255,255,255,0.7);backdrop-filter:blur(10px);border:1px solid rgba(186,230,253,0.6);padding:0.4rem 1rem;border-radius:50px;font-size:0.75rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--sky-600);margin-bottom:1.2rem;">
+      <span style="width:8px;height:8px;background:var(--sky-400);border-radius:50%;animation:pulse 2s infinite;"></span>
+      AI-Powered Design Enhancement
+    </div>
+    <h1 style="font-family:'Cormorant Garamond',serif;font-size:clamp(2.5rem,5vw,4rem);font-weight:600;line-height:1.1;color:#0f172a;">
+      Your Personal <span style="font-style:italic;background:linear-gradient(135deg,#0ea5e9,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Design Studio</span>
+    </h1>
+    <p style="color:#64748b;font-size:1rem;margin-top:1rem;max-width:560px;margin-left:auto;margin-right:auto;line-height:1.8;">
+      Describe your dream dress or upload a reference image — our AI enhances your vision with professional design suggestions, fabric recommendations, and style refinements.
+    </p>
+  </div>
+</div>
+
+<!-- ===== MAIN STUDIO ===== -->
+<section style="padding:3rem 1.5rem 5rem;" class="gradient-bg">
+  <div class="max-w-7xl mx-auto">
+
+    <!-- Tabs -->
+    <div style="display:flex;gap:0.75rem;margin-bottom:2.5rem;flex-wrap:wrap;" data-aos="fade-up">
+      <button class="tab-btn active" id="tab-studio" onclick="switchTab('studio')">✦ Design Studio</button>
+      <button class="tab-btn" id="tab-history" onclick="switchTab('history')">📂 My Submissions</button>
+    </div>
+
+    <!-- ===== STUDIO TAB ===== -->
+    <div id="tabStudio">
+      <div style="display:flex;gap:2rem;" class="split-layout" data-aos="fade-up">
+
+        <!-- ===== LEFT: INPUT PANEL ===== -->
+        <div style="flex:1;min-width:0;">
+          <div class="glass" style="padding:2.5rem;">
+            <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:2rem;">
+              <div style="width:44px;height:44px;background:linear-gradient(135deg,#38bdf8,#0284c7);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;">✏️</div>
+              <div>
+                <div style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:600;">Describe Your Vision</div>
+                <div style="font-size:0.8rem;color:#94a3b8;">Fill in your design details below</div>
+              </div>
+            </div>
+
+            <!-- Upload Zone -->
+            <div style="margin-bottom:1.5rem;">
+              <label class="form-label">Design Reference Image (Optional)</label>
+              <div class="upload-zone" id="uploadZone" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+                <input type="file" accept="image/*" id="imageUpload" onchange="handleImageUpload(event)"/>
+                <div id="uploadPlaceholder">
+                  <div style="font-size:2.5rem;margin-bottom:0.75rem;">📁</div>
+                  <div style="font-size:0.92rem;font-weight:500;color:#334155;">Drop your image here or click to browse</div>
+                  <div style="font-size:0.78rem;color:#94a3b8;margin-top:0.4rem;">Supports JPG, PNG, WEBP (max 5MB)</div>
+                </div>
+                <div id="uploadPreview" style="display:none;">
+                  <img id="previewImg" style="max-height:160px;border-radius:12px;margin:auto;box-shadow:0 4px 20px rgba(0,0,0,0.1);"/>
+                  <div style="margin-top:0.75rem;font-size:0.82rem;color:#10b981;font-weight:500;">✓ Image ready</div>
+                  <button onclick="clearImage(event)" style="margin-top:0.4rem;font-size:0.78rem;color:#ef4444;background:none;border:none;cursor:pointer;">✕ Remove</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Description -->
+            <div style="margin-bottom:1.5rem;">
+              <label class="form-label">Describe Your Design Idea *</label>
+              <textarea class="form-input" id="designDesc" rows="5" placeholder="e.g. I want a flowy A-line dress with delicate floral embroidery on the bodice, off-shoulder neckline, and a subtle train. Something ethereal and romantic for an evening event..."></textarea>
+            </div>
+
+            <!-- Two Column: Occasion + Silhouette -->
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;">
+              <div>
+                <label class="form-label">Occasion *</label>
+                <select class="form-input" id="occasion">
+                  <option value="">Select occasion...</option>
+                  <option value="Wedding">💍 Wedding</option>
+                  <option value="Bridal Shower">🌸 Bridal Shower</option>
+                  <option value="Reception">🥂 Reception</option>
+                  <option value="Party">🎉 Party / Gala</option>
+                  <option value="Festival">🪔 Festival</option>
+                  <option value="Casual">☕ Casual / Everyday</option>
+                  <option value="Office">💼 Office / Corporate</option>
+                  <option value="Beach">🏖️ Beach / Summer</option>
+                  <option value="Formal">🎭 Formal Event</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label">Preferred Silhouette</label>
+                <select class="form-input" id="silhouette">
+                  <option value="A-Line">A-Line</option>
+                  <option value="Ball Gown">Ball Gown</option>
+                  <option value="Mermaid">Mermaid / Trumpet</option>
+                  <option value="Sheath">Sheath / Column</option>
+                  <option value="Empire">Empire Waist</option>
+                  <option value="Wrap">Wrap Style</option>
+                  <option value="Flowy">Flowy / Boho</option>
+                  <option value="Structured">Structured / Tailored</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Budget -->
+            <div style="margin-bottom:1.5rem;">
+              <label class="form-label">Budget Range</label>
+              <select class="form-input" id="budget">
+                <option value="under5k">Under ₹5,000</option>
+                <option value="5k-15k">₹5,000 – ₹15,000</option>
+                <option value="15k-35k" selected>₹15,000 – ₹35,000</option>
+                <option value="35k-75k">₹35,000 – ₹75,000</option>
+                <option value="above75k">₹75,000+ (Couture)</option>
+              </select>
+            </div>
+
+            <!-- Color Preference -->
+            <div style="margin-bottom:2rem;">
+              <label class="form-label">Color Preference</label>
+              <div class="color-swatches" id="colorSwatches">
+                <div class="swatch" style="background:#fce4ec;" data-color="Blush Pink" title="Blush Pink" onclick="selectColor(this)"></div>
+                <div class="swatch" style="background:#e8eaf6;" data-color="Lavender" title="Lavender" onclick="selectColor(this)"></div>
+                <div class="swatch" style="background:#e0f2fe;" data-color="Sky Blue" title="Sky Blue" onclick="selectColor(this)"></div>
+                <div class="swatch" style="background:#f3e5f5;" data-color="Lilac" title="Lilac" onclick="selectColor(this)"></div>
+                <div class="swatch" style="background:#fefce8;" data-color="Champagne" title="Champagne" onclick="selectColor(this)"></div>
+                <div class="swatch" style="background:#fff8f1;" data-color="Ivory" title="Ivory" onclick="selectColor(this)"></div>
+                <div class="swatch" style="background:#1a1a2e;" data-color="Midnight Navy" title="Midnight Navy" onclick="selectColor(this)"></div>
+                <div class="swatch" style="background:#e8f5e9;" data-color="Sage Green" title="Sage Green" onclick="selectColor(this)"></div>
+                <div class="swatch" style="background:#ffd700;" data-color="Gold" title="Gold" onclick="selectColor(this)"></div>
+                <div class="swatch" style="background:#b71c1c;" data-color="Deep Red" title="Deep Red" onclick="selectColor(this)"></div>
+                <div class="swatch" style="background:#4a148c;" data-color="Royal Purple" title="Royal Purple" onclick="selectColor(this)"></div>
+                <div class="swatch" style="background:linear-gradient(135deg,#f9a8d4,#a78bfa);" data-color="Ombre Rose-Lilac" title="Ombre" onclick="selectColor(this)"></div>
+              </div>
+              <div style="margin-top:0.75rem;">
+                <input class="form-input" type="text" id="customColor" placeholder="Or type a custom color (e.g. Dusty Rose, Midnight Teal...)" style="font-size:0.85rem;padding:0.65rem 1rem;"/>
+              </div>
+            </div>
+
+            <!-- Additional Notes -->
+            <div style="margin-bottom:2rem;">
+              <label class="form-label">Additional Notes / Inspiration</label>
+              <textarea class="form-input" id="addNotes" rows="3" placeholder="Any celebrity styles, Pinterest boards, cultural influences, or special requirements..."></textarea>
+            </div>
+
+            <!-- Error -->
+            <div id="studioError" style="display:none;color:#ef4444;font-size:0.83rem;padding:0.7rem 1rem;background:rgba(239,68,68,0.07);border-radius:12px;border:1px solid rgba(239,68,68,0.15);margin-bottom:1rem;"></div>
+
+            <!-- Submit Button -->
+            <button class="submit-btn" id="submitBtn" onclick="generateDesign()">
+              <span id="btnText">✦ Generate Design Suggestions</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ===== RIGHT: OUTPUT PANEL ===== -->
+        <div style="flex:1;min-width:0;">
+
+          <!-- Empty State -->
+          <div id="emptyState" class="glass" style="height:100%;min-height:400px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem;text-align:center;">
+            <div style="font-size:4rem;margin-bottom:1.5rem;opacity:0.4;animation:fEl 4s ease-in-out infinite;">✦</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:600;color:#334155;margin-bottom:0.75rem;">Your Design Preview</div>
+            <p style="color:#94a3b8;font-size:0.9rem;line-height:1.7;max-width:300px;">Fill in your design details on the left and click "Generate" to see your AI-enhanced fashion suggestions appear here.</p>
+            <div style="margin-top:2rem;display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;">
+              <div style="display:flex;align-items:center;gap:0.5rem;color:#94a3b8;font-size:0.8rem;"><span>📋</span> Design Brief</div>
+              <div style="display:flex;align-items:center;gap:0.5rem;color:#94a3b8;font-size:0.8rem;"><span>🧵</span> Fabric Guide</div>
+              <div style="display:flex;align-items:center;gap:0.5rem;color:#94a3b8;font-size:0.8rem;"><span>✨</span> Style Tips</div>
+            </div>
+          </div>
+
+          <!-- Loading State -->
+          <div id="loadingState" class="loading-section">
+            <div class="glass" style="padding:2.5rem;">
+              <div style="display:flex;align-items:center;gap:1rem;margin-bottom:2rem;">
+                <span class="spin" style="font-size:1.5rem;">✦</span>
+                <div>
+                  <div style="font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:600;">Crafting Your Design...</div>
+                  <div style="font-size:0.8rem;color:#94a3b8;" id="loadingText">Analyzing your description...</div>
+                </div>
+              </div>
+              <!-- Skeletons -->
+              <div class="skeleton" style="height:20px;width:60%;margin-bottom:1.5rem;"></div>
+              <div class="skeleton" style="height:120px;margin-bottom:1.5rem;"></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;">
+                <div class="skeleton" style="height:80px;"></div>
+                <div class="skeleton" style="height:80px;"></div>
+              </div>
+              <div class="skeleton" style="height:80px;margin-bottom:1rem;"></div>
+              <div class="skeleton" style="height:100px;"></div>
+            </div>
+          </div>
+
+          <!-- Output Results -->
+          <div id="outputState" class="output-section">
+            <div class="glass" style="padding:2.5rem;">
+              <!-- Header -->
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:2rem;">
+                <div>
+                  <div style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:600;">Your Enhanced Design</div>
+                  <div style="font-size:0.8rem;color:#94a3b8;margin-top:0.2rem;" id="outputMeta">Generated just now</div>
+                </div>
+                <div style="display:flex;gap:0.5rem;">
+                  <button onclick="copyResults()" style="padding:0.5rem 1rem;background:rgba(14,165,233,0.1);border:1px solid rgba(56,189,248,0.3);border-radius:10px;font-size:0.8rem;color:var(--sky-600);cursor:pointer;transition:all 0.2s;" onmouseover="this.style.background='rgba(14,165,233,0.15)'" onmouseout="this.style.background='rgba(14,165,233,0.1)'">📋 Copy</button>
+                  <button onclick="clearResults()" style="padding:0.5rem 1rem;background:rgba(239,68,68,0.07);border:1px solid rgba(239,68,68,0.2);border-radius:10px;font-size:0.8rem;color:#ef4444;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.background='rgba(239,68,68,0.12)'" onmouseout="this.style.background='rgba(239,68,68,0.07)'">✕ Clear</button>
+                </div>
+              </div>
+
+              <!-- Design Preview Visual -->
+              <div id="designVisual" style="background:linear-gradient(135deg,#e0f2fe,#fce7f3,#f0f9ff);border-radius:16px;padding:1.5rem;margin-bottom:1.5rem;text-align:center;min-height:100px;"></div>
+
+              <!-- Enhanced Description -->
+              <div class="result-card">
+                <div class="result-tag">✦ Enhanced Design Brief</div>
+                <p id="enhancedDesc" style="color:#334155;line-height:1.8;font-size:0.92rem;"></p>
+              </div>
+
+              <!-- Two columns: Fabric + Silhouette -->
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;">
+                <div class="result-card">
+                  <div class="result-tag">🧵 Suggested Fabric</div>
+                  <div id="fabricSuggestion" style="color:#334155;font-size:0.9rem;line-height:1.7;"></div>
+                </div>
+                <div class="result-card">
+                  <div class="result-tag">👗 Silhouette Notes</div>
+                  <div id="silhouetteNotes" style="color:#334155;font-size:0.9rem;line-height:1.7;"></div>
+                </div>
+              </div>
+
+              <!-- Style Improvements -->
+              <div class="result-card">
+                <div class="result-tag">✨ Style Improvements</div>
+                <ul id="styleImprovements" style="color:#334155;font-size:0.9rem;line-height:1.8;list-style:none;"></ul>
+              </div>
+
+              <!-- Embellishment & Detail -->
+              <div class="result-card">
+                <div class="result-tag">🪡 Embellishment Guide</div>
+                <p id="embellishGuide" style="color:#334155;font-size:0.9rem;line-height:1.7;"></p>
+              </div>
+
+              <!-- Estimated Timeline & Cost -->
+              <div class="result-card" style="background:linear-gradient(135deg,rgba(14,165,233,0.05),rgba(186,230,253,0.1));">
+                <div class="result-tag">📅 Studio Estimate</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                  <div><div style="font-size:0.75rem;color:#94a3b8;text-transform:uppercase;letter-spacing:0.08em;">Stitching Time</div><div id="timeEst" style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:600;color:var(--sky-600);margin-top:0.2rem;"></div></div>
+                  <div><div style="font-size:0.75rem;color:#94a3b8;text-transform:uppercase;letter-spacing:0.08em;">Estimated Cost</div><div id="costEst" style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:600;color:var(--sky-600);margin-top:0.2rem;"></div></div>
+                </div>
+              </div>
+
+              <!-- CTA -->
+              <a href="index.html#contact" class="btn-primary" style="width:100%;text-align:center;margin-top:0.5rem;display:block;padding:0.9rem;">Book a Studio Consultation →</a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== HISTORY TAB ===== -->
+    <div id="tabHistory" style="display:none;" data-aos="fade-up">
+      <div class="glass" style="padding:2.5rem;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:1rem;">
+          <div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:600;">My Design Submissions</div>
+            <div style="font-size:0.82rem;color:#94a3b8;margin-top:0.2rem;">All your previous design requests</div>
+          </div>
+          <button onclick="clearHistory()" style="padding:0.5rem 1rem;background:rgba(239,68,68,0.07);border:1px solid rgba(239,68,68,0.2);border-radius:10px;font-size:0.82rem;color:#ef4444;cursor:pointer;">Clear All History</button>
+        </div>
+        <div id="historyList">
+          <div style="text-align:center;padding:3rem;color:#94a3b8;">
+            <div style="font-size:3rem;margin-bottom:1rem;opacity:0.3;">📂</div>
+            <p>No submissions yet. Generate your first design above!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer style="background:linear-gradient(135deg,#0f172a,#1e293b);color:#94a3b8;padding:3rem 1.5rem;text-align:center;">
+  <div style="font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:600;background:linear-gradient(135deg,#7dd3fc,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:0.75rem;">✦ Atelier Céleste</div>
+  <p style="font-size:0.84rem;margin-bottom:1rem;">Design Studio — AI-Powered Fashion Enhancement</p>
+  <div style="display:flex;justify-content:center;gap:2rem;flex-wrap:wrap;font-size:0.82rem;">
+    <a href="index.html" style="color:#64748b;text-decoration:none;transition:color 0.2s;" onmouseover="this.style.color='#38bdf8'" onmouseout="this.style.color='#64748b'">← Back to Home</a>
+    <a href="index.html#contact" style="color:#64748b;text-decoration:none;transition:color 0.2s;" onmouseover="this.style.color='#38bdf8'" onmouseout="this.style.color='#64748b'">Book Consultation</a>
+    <a href="login.html" style="color:#64748b;text-decoration:none;transition:color 0.2s;" onmouseover="this.style.color='#38bdf8'" onmouseout="this.style.color='#64748b'">Login / Register</a>
+  </div>
+  <p style="font-size:0.78rem;color:#334155;margin-top:2rem;">© 2025 Atelier Céleste. All rights reserved.</p>
+</footer>
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script src="script.js"></script>
+<script>
+  AOS.init({ duration: 700, easing: 'ease-out-cubic', once: true });
+
+  /* ===== MOBILE MENU ===== */
+  function toggleMobileMenu() {
+    document.getElementById('mobileMenu').classList.toggle('open');
+    document.getElementById('hamburger').classList.toggle('active');
+  }
+  document.addEventListener('click', (e) => {
+    const menu = document.getElementById('mobileMenu');
+    const hamburger = document.getElementById('hamburger');
+    if (menu.classList.contains('open') && !menu.contains(e.target) && !hamburger.contains(e.target)) {
+      menu.classList.remove('open');
+      hamburger.classList.remove('active');
+    }
+  });
+
+  /* ===== CURSOR ===== */
+  const dot = document.getElementById('cursorDot');
+  const ring = document.getElementById('cursorRing');
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove',(e)=>{ mx=e.clientX;my=e.clientY; dot.style.transform=`translate(${mx-4}px,${my-4}px)`; });
+  function animRing(){ rx+=(mx-rx-18)*0.15;ry+=(my-ry-18)*0.15;ring.style.transform=`translate(${rx}px,${ry}px)`;requestAnimationFrame(animRing); }
+  animRing();
+  document.querySelectorAll('a,button,.swatch,.upload-zone').forEach(el=>{
+    el.addEventListener('mouseenter',()=>ring.classList.add('hovered'));
+    el.addEventListener('mouseleave',()=>ring.classList.remove('hovered'));
+  });
+
+  /* ===== AUTH NAV ===== */
+  const user = JSON.parse(localStorage.getItem('ac_loggedIn')||'null');
+  if(user){ document.getElementById('authNav').innerHTML=`<span style="font-size:0.85rem;color:#334155;">Hi, ${user.name.split(' ')[0]} 👋</span><button onclick="logoutUser()" class="btn-outline" style="padding:0.5rem 1.2rem;font-size:0.8rem;">Logout</button>`; }
+
+  /* ===== TABS ===== */
+  function switchTab(tab){
+    document.getElementById('tabStudio').style.display = tab==='studio'?'block':'none';
+    document.getElementById('tabHistory').style.display = tab==='history'?'block':'none';
+    document.getElementById('tab-studio').className = 'tab-btn'+(tab==='studio'?' active':'');
+    document.getElementById('tab-history').className = 'tab-btn'+(tab==='history'?' active':'');
+    if(tab==='history') renderHistory();
+  }
+
+  /* ===== COLOR SWATCH ===== */
+  let selectedColor = '';
+  function selectColor(el){
+    document.querySelectorAll('.swatch').forEach(s=>s.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedColor = el.dataset.color;
+    document.getElementById('customColor').value = '';
+  }
+
+  /* ===== IMAGE UPLOAD ===== */
+  let uploadedImageData = null;
+  function handleImageUpload(e){
+    const file = e.target.files[0];
+    if(!file) return;
+    if(file.size > 5*1024*1024){ alert('Image must be under 5MB'); return; }
+    const reader = new FileReader();
+    reader.onload = (ev)=>{
+      uploadedImageData = ev.target.result;
+      document.getElementById('previewImg').src = uploadedImageData;
+      document.getElementById('uploadPlaceholder').style.display='none';
+      document.getElementById('uploadPreview').style.display='block';
+    };
+    reader.readAsDataURL(file);
+  }
+  function clearImage(e){
+    e.stopPropagation();
+    uploadedImageData = null;
+    document.getElementById('imageUpload').value='';
+    document.getElementById('uploadPlaceholder').style.display='block';
+    document.getElementById('uploadPreview').style.display='none';
+  }
+  function handleDragOver(e){ e.preventDefault(); document.getElementById('uploadZone').classList.add('dragover'); }
+  function handleDragLeave(){ document.getElementById('uploadZone').classList.remove('dragover'); }
+  function handleDrop(e){
+    e.preventDefault();
+    document.getElementById('uploadZone').classList.remove('dragover');
+    const file = e.dataTransfer.files[0];
+    if(file){ document.getElementById('imageUpload').files = e.dataTransfer.files; handleImageUpload({target:{files:[file]}}); }
+  }
+
+  /* ===== GENERATE DESIGN ===== */
+  const loadingMessages = [
+    'Analyzing your description...',
+    'Consulting fabric database...',
+    'Designing silhouette options...',
+    'Applying style intelligence...',
+    'Finalizing your couture brief...'
+  ];
+
+  async function generateDesign(){
+    const desc = document.getElementById('designDesc').value.trim();
+    const occasion = document.getElementById('occasion').value;
+    const errEl = document.getElementById('studioError');
+    errEl.style.display='none';
+
+    if(!desc){ errEl.textContent='⚠ Please describe your design idea.'; errEl.style.display='block'; return; }
+    if(!occasion){ errEl.textContent='⚠ Please select an occasion.'; errEl.style.display='block'; return; }
+
+    const silhouette = document.getElementById('silhouette').value;
+    const budget = document.getElementById('budget').value;
+    const color = document.getElementById('customColor').value.trim() || selectedColor || 'No preference';
+    const notes = document.getElementById('addNotes').value.trim();
+
+    // Show loading
+    document.getElementById('emptyState').style.display='none';
+    document.getElementById('outputState').classList.remove('visible');
+    document.getElementById('loadingState').classList.add('visible');
+
+    // Cycle loading messages
+    let msgIdx = 0;
+    const msgInterval = setInterval(()=>{
+      msgIdx = (msgIdx+1) % loadingMessages.length;
+      document.getElementById('loadingText').textContent = loadingMessages[msgIdx];
+    }, 800);
+
+    const btn = document.getElementById('submitBtn');
+    btn.classList.add('loading');
+    document.getElementById('btnText').innerHTML = '<span class="spin">✦</span> Generating...';
+
+    // Build the AI prompt
+    const prompt = `You are an expert fashion designer and couture consultant for "Atelier Céleste", a premium boutique fashion studio. A client has submitted their design request. Provide a professional, detailed design enhancement in JSON format.
+
+Client Input:
+- Description: "${desc}"
+- Occasion: ${occasion}
+- Silhouette Preference: ${silhouette}
+- Budget: ${budget}
+- Color Preference: ${color}
+- Additional Notes: ${notes || 'None'}
+
+Respond ONLY with valid JSON (no markdown, no backticks) with this exact structure:
+{
+  "enhancedDescription": "A rich, evocative 3-4 sentence enhanced design brief that elevates the client's idea into professional couture language",
+  "fabricSuggestion": "2-3 sentences recommending specific fabrics with reasons why they suit the design",
+  "silhouetteNotes": "2-3 sentences on silhouette refinement and fit advice",
+  "styleImprovements": ["improvement 1", "improvement 2", "improvement 3", "improvement 4", "improvement 5"],
+  "embellishmentGuide": "2-3 sentences on embroidery, embellishments, or finishing details",
+  "stitchingTime": "X–Y weeks",
+  "estimatedCost": "₹X,XXX – ₹XX,XXX",
+  "colorPalette": "Professional color palette recommendation",
+  "designEmoji": "One emoji that represents this dress style"
+}`;
+
+    try {
+      const response = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1000,
+          messages: [{ role: 'user', content: prompt }]
+        })
+      });
+
+      clearInterval(msgInterval);
+      const data = await response.json();
+      const text = data.content.map(i=>i.text||'').join('');
+      const clean = text.replace(/```json|```/g,'').trim();
+      const result = JSON.parse(clean);
+
+      // Populate output
+      renderOutput(result, { desc, occasion, silhouette, color, budget });
+
+      // Save to history
+      saveToHistory({ desc, occasion, silhouette, color, budget, notes, result, timestamp: new Date().toISOString() });
+
+    } catch(err) {
+      clearInterval(msgInterval);
+      // Fallback simulation if API fails
+      const fallback = generateFallback(desc, occasion, silhouette, color, budget);
+      renderOutput(fallback, { desc, occasion, silhouette, color, budget });
+      saveToHistory({ desc, occasion, silhouette, color, budget, notes, result: fallback, timestamp: new Date().toISOString() });
+    }
+
+    btn.classList.remove('loading');
+    document.getElementById('btnText').innerHTML = '✦ Generate Design Suggestions';
+    document.getElementById('loadingState').classList.remove('visible');
+  }
+
+  function generateFallback(desc, occasion, silhouette, color, budget){
+    const fabrics = {
+      Wedding: 'Duchess satin with a silk organza overlay',
+      Party: 'Sequined mesh over a satin lining',
+      Festival: 'Lightweight georgette with mirror work accents',
+      Casual: 'Premium cotton-linen blend with subtle texture',
+      Office: 'Italian crepe or structured ponte knit',
+      default: 'Chiffon with a silk lining'
+    };
+    const costs = { 'under5k':'₹3,500 – ₹4,800','5k-15k':'₹6,500 – ₹13,000','15k-35k':'₹17,000 – ₹30,000','35k-75k':'₹38,000 – ₹65,000','above75k':'₹78,000 – ₹1,40,000' };
+    const times = { 'under5k':'1–2 weeks','5k-15k':'2–3 weeks','15k-35k':'3–4 weeks','35k-75k':'4–6 weeks','above75k':'6–10 weeks' };
+    const emojis = { Wedding:'👰',Party:'🎉',Festival:'🪔',Casual:'🌿',Office:'💼',default:'✨' };
+    return {
+      enhancedDescription: `Your vision speaks of ${occasion.toLowerCase()} elegance with a ${silhouette.toLowerCase()} form. We've refined this into a bespoke creation featuring ${color.toLowerCase() !== 'no preference' ? color.toLowerCase() + ' tones' : 'a curated palette'} that perfectly suits the ${occasion} setting. The design will be elevated with couture-level finishing, ensuring every detail reflects your personal style and the studio's signature craftsmanship.`,
+      fabricSuggestion: `We recommend ${fabrics[occasion] || fabrics.default} for this design. The fabric choice ensures the perfect drape for a ${silhouette} silhouette while maintaining comfort and elegance throughout the event.`,
+      silhouetteNotes: `The ${silhouette} silhouette is an excellent choice for ${occasion}. We suggest a slightly elongated bodice with precision darts to enhance the waistline, paired with a hem length that complements your frame.`,
+      styleImprovements: [
+        `Add hand-embroidered floral motifs to the bodice for a luxurious focal point`,
+        `Incorporate a subtle back detail — either keyhole cutout or delicate button row`,
+        `Layer with a detachable sheer overlay for added drama and versatility`,
+        `Use French seams throughout for an impeccable interior finish`,
+        `Add custom-dyed lining in a complementary shade for a surprise inner elegance`
+      ],
+      embellishmentGuide: `For this ${occasion} design, we recommend subtle zardozi threadwork on the neckline and cuffs. A scalloped hemline finished with silk piping will add a designer touch, while minimal crystal accents at the waist create light-catching glamour without overpowering.`,
+      stitchingTime: times[budget] || '3–4 weeks',
+      estimatedCost: costs[budget] || '₹17,000 – ₹30,000',
+      colorPalette: color !== 'No preference' ? `${color} as primary, with ivory and gold accents` : 'Soft champagne with dusty rose and gold accents',
+      designEmoji: emojis[occasion] || emojis.default
+    };
+  }
+
+  function renderOutput(result, meta){
+    document.getElementById('outputMeta').textContent = `For ${meta.occasion} · ${meta.silhouette} · ${meta.color}`;
+    document.getElementById('designVisual').innerHTML = `
+      <div style="font-size:4rem;margin-bottom:0.75rem;">${result.designEmoji || '✨'}</div>
+      <div style="font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:600;color:#0f172a;margin-bottom:0.3rem;">${meta.occasion} Collection</div>
+      <div style="font-size:0.8rem;color:#64748b;letter-spacing:0.1em;text-transform:uppercase;">${result.colorPalette}</div>
+    `;
+    document.getElementById('enhancedDesc').textContent = result.enhancedDescription;
+    document.getElementById('fabricSuggestion').textContent = result.fabricSuggestion;
+    document.getElementById('silhouetteNotes').textContent = result.silhouetteNotes;
+    const ul = document.getElementById('styleImprovements');
+    ul.innerHTML = (result.styleImprovements||[]).map(s=>`<li style="display:flex;gap:0.6rem;margin-bottom:0.5rem;"><span style="color:var(--sky-400);flex-shrink:0;">✦</span><span>${s}</span></li>`).join('');
+    document.getElementById('embellishGuide').textContent = result.embellishmentGuide;
+    document.getElementById('timeEst').textContent = result.stitchingTime;
+    document.getElementById('costEst').textContent = result.estimatedCost;
+    document.getElementById('outputState').classList.add('visible');
+  }
+
+  /* ===== HISTORY ===== */
+  function saveToHistory(entry){
+    const history = JSON.parse(localStorage.getItem('ac_designHistory')||'[]');
+    history.unshift(entry);
+    if(history.length > 20) history.pop();
+    localStorage.setItem('ac_designHistory', JSON.stringify(history));
+  }
+
+  function renderHistory(){
+    const history = JSON.parse(localStorage.getItem('ac_designHistory')||'[]');
+    const el = document.getElementById('historyList');
+    if(!history.length){
+      el.innerHTML='<div style="text-align:center;padding:3rem;color:#94a3b8;"><div style="font-size:3rem;margin-bottom:1rem;opacity:0.3;">📂</div><p>No submissions yet. Generate your first design above!</p></div>';
+      return;
+    }
+    el.innerHTML = history.map((h,i)=>`
+      <div class="history-row" onclick="loadHistoryItem(${i})">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:0.5rem;">
+          <div>
+            <div style="font-weight:500;font-size:0.92rem;margin-bottom:0.3rem;">${h.occasion} · ${h.silhouette} · <span style="color:var(--sky-500);">${h.color}</span></div>
+            <div style="font-size:0.82rem;color:#64748b;line-height:1.5;max-width:500px;">${h.desc.substring(0,120)}${h.desc.length>120?'...':''}</div>
+          </div>
+          <div style="text-align:right;flex-shrink:0;">
+            <div style="font-size:0.75rem;color:#94a3b8;">${new Date(h.timestamp).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</div>
+            <div style="font-size:0.78rem;color:var(--sky-500);margin-top:0.3rem;">View Results →</div>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function loadHistoryItem(idx){
+    const history = JSON.parse(localStorage.getItem('ac_designHistory')||'[]');
+    const item = history[idx];
+    switchTab('studio');
+    document.getElementById('designDesc').value = item.desc;
+    document.getElementById('occasion').value = item.occasion;
+    document.getElementById('silhouette').value = item.silhouette;
+    document.getElementById('customColor').value = item.color;
+    document.getElementById('addNotes').value = item.notes || '';
+    document.getElementById('budget').value = item.budget;
+    document.getElementById('emptyState').style.display='none';
+    renderOutput(item.result, item);
+  }
+
+  function clearHistory(){
+    if(!confirm('Clear all design history?')) return;
+    localStorage.removeItem('ac_designHistory');
+    renderHistory();
+  }
+
+  function clearResults(){
+    document.getElementById('outputState').classList.remove('visible');
+    document.getElementById('emptyState').style.display='flex';
+  }
+
+  function copyResults(){
+    const desc = document.getElementById('enhancedDesc').textContent;
+    const fabric = document.getElementById('fabricSuggestion').textContent;
+    const text = `ATELIER CÉLESTE — DESIGN BRIEF\n\nEnhanced Description:\n${desc}\n\nSuggested Fabric:\n${fabric}\n\nCost: ${document.getElementById('costEst').textContent} | Time: ${document.getElementById('timeEst').textContent}`;
+    navigator.clipboard.writeText(text).then(()=>{
+      const btn = event.target;
+      btn.textContent='✓ Copied!'; btn.style.color='#10b981';
+      setTimeout(()=>{ btn.textContent='📋 Copy'; btn.style.color=''; },2000);
+    }).catch(()=>alert('Copy failed. Please select text manually.'));
+  }
+</script>
+</body>
+</html>
